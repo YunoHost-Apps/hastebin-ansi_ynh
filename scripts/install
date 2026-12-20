@@ -39,9 +39,10 @@ chown -R "$app:$app" "/opt/$app-build"
 ynh_script_progression "Building $app..." --weight=8
 
 pushd "$install_dir"
+	# go build progress goes to stderr; keep it in stdout to avoid warning spam
 	ynh_exec_as_app GOCACHE="/opt/$app-build/cache" GOPATH="/opt/$app-build/gopath" \
 		CGO_ENABLED=0 GOFLAGS=-buildvcs=false \
-		go build -trimpath -ldflags "-s -w" -o hastebin ./cmd/main.go
+		go build -trimpath -ldflags "-s -w" -o hastebin ./cmd/main.go 2>&1
 popd
 
 chmod +x "$install_dir/hastebin"
