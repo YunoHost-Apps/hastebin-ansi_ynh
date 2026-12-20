@@ -1,0 +1,62 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "hastebin-ansi"
+name = "Hastebin ANSI"
+description.en = "Minimal pastebin with ANSI color rendering and CLI-friendly API"
+description.fr = "Pastebin minimal avec rendu des couleurs ANSI et API pour ligne de commande"
+
+version = "0.0.13~ynh1"
+
+maintainers = []
+
+[upstream]
+license = "AGPL-3.0-only"
+code = "https://github.com/armbian/hastebin-ansi"
+admindoc = "https://github.com/armbian/hastebin-ansi#readme"
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+architectures = "all"
+multi_instance = true
+
+ldap = false
+sso = false
+
+disk = "100M"
+ram.build = "1G"
+ram.runtime = "50M"
+
+[install]
+    [install.domain]
+    type = "domain"
+
+    [install.init_main_permission]
+    help.en = "If visitors are allowed, anyone can create and read pastes anonymously."
+    help.fr = "Si les visiteurs sont autorisés, n'importe qui peut créer et lire des pastes anonymement."
+    type = "group"
+    default = "visitors"
+
+[resources]
+    [resources.sources.main]
+    # Upstream publishes no tags or releases: bump this commit URL + sha256
+    # manually when armbian/hastebin-ansi gets a relevant commit.
+    url = "https://github.com/armbian/hastebin-ansi/archive/827bf2da793f6becfbdc67d95214c3f573ead8d6.tar.gz"
+    sha256 = "3e7eb940fdcb2ae61caba5a2f0c78a8ecc32ed23daf5e22a13bf98c2d96f57bf"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    main.url = "/"
+
+    [resources.ports]
+    main.default = 7777
+
+    [resources.go]
+    version = "1.27"

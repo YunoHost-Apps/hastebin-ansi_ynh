@@ -1,0 +1,33 @@
+host: "127.0.0.1"
+port: __PORT__
+key_length: 10
+max_length: 4000000
+static_max_age: 3
+expiration: 0
+recompress_static_assets: false
+key_generator: "phonetic"
+theme: "classic"
+
+delete_after:
+  enable: true
+
+storage:
+  type: "file"
+  file_path: "__DATA_DIR__/documents"
+  compression: "none"
+
+documents:
+  - key: "about"
+    path: "__INSTALL_DIR__/about.md"
+
+rate_limiting:
+  enable: true
+  limit: 500
+  window: 15
+  # One trusted proxy: YunoHost's NGINX in front of the app
+  trusted_proxy_count: 1
+
+logging:
+  level: "info"
+  type: "text"
+  colorize: false

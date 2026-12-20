@@ -1,0 +1,79 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# ENSURE DOWNWARD COMPATIBILITY
+#=================================================
+ynh_script_progression "Ensuring downward compatibility..."
+
+ynh_app_setting_set_default --key=path --value=/
+
+#=================================================
+# DOWNLOAD, CHECK AND UNPACK SOURCE
+#=================================================
+ynh_script_progression "Upgrading source files..."
+
+# Keep the Go build caches so upgrades don't redownload every module
+ynh_setup_source --dest_dir="$install_dir" --full_replace --keep=".gopath .gocache config.yaml"
+
+chown -R "$app:www-data" "$install_dir"
+
+#=================================================
+# BUILD APP
+#=================================================
+ynh_script_progression "Building $app..." --weight=8
+
+pushd "$install_dir"
+	ynh_exec_as_app GOCACHE="$install_dir/.gocache" GOPATH="$install_dir/.gopath" \
+		CGO_ENABLED=0 GOFLAGS=-buildvcs=false \
+		go build -trimpath -ldflags "-s -w" -o hastebin ./cmd/main.go
+popd
+
+chmod +x "$install_dir/hastebin"
+
+#=================================================
+# UPDATE A CONFIG FILE
+#=================================================
+ynh_script_progression "Updating $app's configuration files..."
+
+ynh_config_add --template="config.yaml" --destination="$install_dir/config.yaml"
+
+chmod 640 "$install_dir/config.yaml"
+chown "$app:$app" "$install_dir/config.yaml"
+
+#=================================================
+# REAPPLY SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Upgrading system configurations related to $app..."
+
+ynh_config_add_nginx
+
+ynh_config_add_systemd
+
+yunohost service add "$app" --description="Hastebin ANSI pastebin server"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Upgrade of $app completed"

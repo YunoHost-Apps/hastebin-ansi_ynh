@@ -1,0 +1,77 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# INITIALIZE AND STORE SETTINGS
+#=================================================
+
+# The app serves absolute URLs (/documents, /api/config): root path only
+ynh_app_setting_set --key=path --value=/
+
+#=================================================
+# DOWNLOAD, CHECK AND UNPACK SOURCE
+#=================================================
+ynh_script_progression "Setting up source files..."
+
+ynh_setup_source --dest_dir="$install_dir"
+
+chown -R "$app:www-data" "$install_dir"
+
+mkdir -p "$install_dir/.gopath" "$install_dir/.gocache"
+chown "$app:$app" "$install_dir/.gopath" "$install_dir/.gocache"
+
+mkdir -p "$data_dir/documents"
+chown "$app:$app" "$data_dir/documents"
+
+#=================================================
+# BUILD APP
+#=================================================
+ynh_script_progression "Building $app..." --weight=8
+
+pushd "$install_dir"
+	ynh_exec_as_app GOCACHE="$install_dir/.gocache" GOPATH="$install_dir/.gopath" \
+		CGO_ENABLED=0 GOFLAGS=-buildvcs=false \
+		go build -trimpath -ldflags "-s -w" -o hastebin ./cmd/main.go
+popd
+
+chmod +x "$install_dir/hastebin"
+
+#=================================================
+# APP INITIAL CONFIGURATION
+#=================================================
+ynh_script_progression "Adding $app's configuration files..."
+
+ynh_config_add --template="config.yaml" --destination="$install_dir/config.yaml"
+
+chmod 640 "$install_dir/config.yaml"
+chown "$app:$app" "$install_dir/config.yaml"
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Adding system configurations related to $app..."
+
+ynh_config_add_nginx
+
+ynh_config_add_systemd
+
+yunohost service add "$app" --description="Hastebin ANSI pastebin server"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Installation of $app completed"
