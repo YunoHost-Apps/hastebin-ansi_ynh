@@ -26,6 +26,12 @@ Hastebin ANSI est un pastebin minimal sans compte : ouvrez la page, collez, part
 
 **Version incluse :** 0.0.13~ynh1
 
+## Captures d'écran
+
+![L'éditeur avec un paste vierge](./doc/screenshots/editor.png)
+
+![Sortie de terminal avec couleurs ANSI rendues](./doc/screenshots/ansi-paste.png)
+
 ## Avertissements / informations importantes
 
 * L'app doit être installée à la racine d'un domaine : son interface et son API utilisent des URL absolues, les installations sous un sous-chemin (`/hastebin`) ne fonctionnent pas.
